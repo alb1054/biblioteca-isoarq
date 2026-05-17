@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IsoArq · De Un Estudiante Para Otro</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#4a8a87;--teal-d:#3a7470;--teal-l:#5fa8a4;
+  --teal-p:#e8f4f3;--teal-u:#f0f8f7;
+  --bg:#f5f9f8;--white:#fff;
+  --border:#d6e9e8;--border2:#b8d8d7;
+  --text:#1a2e2d;--muted:#6a8988;--muted2:#a5c2c1;
+  --sh:0 1px 3px rgba(74,138,135,.09),0 2px 12px rgba(74,138,135,.06);
+  --shh:0 6px 24px rgba(74,138,135,.2),0 1px 4px rgba(74,138,135,.08);
+  --r:12px;--rs:8px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:200;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  height:64px;padding:0 1.5rem;
+  display:flex;align-items:center;gap:1rem}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-mark{width:40px;height:40px;flex-shrink:0;object-fit:contain;border-radius:0;}
+.logo-text-wrap{line-height:1}
+.logo-name{font-size:17px;font-weight:700;color:var(--teal-d);letter-spacing:-.3px}
+.logo-tagline{font-size:10.5px;color:var(--muted);font-weight:400;letter-spacing:.2px}
+.hdiv{width:1px;height:26px;background:var(--border);margin:0 6px}
+.sw{flex:1;max-width:440px;position:relative}
+.sw svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  width:14px;height:14px;color:var(--muted2);pointer-events:none}
+#q{width:100%;height:38px;background:var(--teal-u);border:1px solid var(--border);
+  border-radius:9px;padding:0 12px 0 34px;color:var(--text);
+  font-size:13.5px;font-family:'Outfit',sans-serif;outline:none;transition:border-color .15s}
+#q:focus{border-color:var(--teal);background:#fff}
+#q::placeholder{color:var(--muted2)}
+.hstats{margin-left:auto;display:flex;gap:20px;align-items:center}
+.hs{text-align:center;font-size:11px;color:var(--muted)}
+.hs b{display:block;font-size:16px;font-weight:700;color:var(--teal-d);line-height:1}
+
+/* LAYOUT */
+.layout{display:flex;min-height:calc(100vh - 64px)}
+
+/* SIDEBAR ACCORDION */
+aside{width:230px;flex-shrink:0;background:var(--white);
+  border-right:1px solid var(--border);padding:0;
+  position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto}
+aside::-webkit-scrollbar{width:4px}
+aside::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+.ni-parent{display:flex;align-items:center;gap:8px;padding:12px 1.2rem;
+  font-size:13.5px;font-weight:600;color:var(--teal-d);cursor:pointer;
+  transition:all .12s;border-bottom:1px solid var(--border);background:var(--white)}
+.ni-parent:hover{background:var(--teal-p)}
+.ni-parent .chev{margin-left:auto;font-size:10px;color:var(--muted);transition:transform .2s}
+.ni-parent.open .chev{transform:rotate(180deg)}
+.ni-parent.active-parent{background:var(--teal-u);border-left:3px solid var(--teal)}
+
+.sub-menu{display:none;background:var(--bg);padding:4px 0;border-bottom:1px solid var(--border)}
+.sub-menu.open{display:block}
+
+.ni{display:flex;align-items:center;gap:7px;padding:8px 1rem 8px 2rem;
+  font-size:13px;color:var(--muted);cursor:pointer;transition:all .12s;
+  border-left:3px solid transparent}
+.ni:hover{color:var(--teal-d);background:var(--teal-u)}
+.ni.active{color:var(--teal-d);font-weight:500;background:var(--teal-p);border-left-color:var(--teal)}
+.ni .em{font-size:14px;flex-shrink:0}
+.ni .lb{flex:1;line-height:1.3;font-size:12.5px}
+.nb{font-size:10px;background:var(--teal-u);border:1px solid var(--border);
+  border-radius:20px;padding:1px 6px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.ni.active .nb{background:var(--teal-p);border-color:var(--teal);color:var(--teal-d)}
+
+/* MAIN */
+main{flex:1;padding:1.5rem;min-width:0;background:var(--bg)}
+.ph{margin-bottom:1.25rem}
+.pt{font-size:22px;font-weight:600;letter-spacing:-.3px;color:var(--teal-d);display:flex;align-items:center;gap:8px}
+.ps{font-size:13.5px;color:var(--muted);margin-top:4px}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:15px}
+
+/* BOOK CARD */
+.book{background:var(--white);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;cursor:pointer;box-shadow:var(--sh);
+  transition:all .18s;display:flex;flex-direction:column;
+  animation:up .28s ease both}
+.book:hover{transform:translateY(-4px);box-shadow:var(--shh);border-color:var(--border2)}
+@keyframes up{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.cover{height:148px;overflow:hidden;background:linear-gradient(135deg,var(--teal-p),var(--teal-u));
+  position:relative;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.cover img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.book:hover .cover img{transform:scale(1.05)}
+.cover .ni-img{font-size:34px;opacity:.5}
+.size-tag{position:absolute;bottom:6px;right:6px;
+  background:rgba(58,116,112,.85);color:#fff;backdrop-filter:blur(4px);
+  font-size:10px;font-weight:600;padding:3px 8px;border-radius:5px;letter-spacing:.3px}
+.bdy{padding:12px 12px 8px;flex:1}
+.btitle{font-size:13px;font-weight:500;line-height:1.4;color:var(--text);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bfoot{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--border);background:var(--white)}
+.bb{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;
+  height:28px;border-radius:6px;font-size:11.5px;font-weight:600;
+  text-decoration:none;font-family:'Outfit',sans-serif;transition:all .12s;cursor:pointer;border:none}
+.bb-t{background:var(--teal);color:#fff}
+.bb-t:hover{background:var(--teal-d)}
+.bb-g{background:var(--bg);border:1px solid var(--border);color:var(--muted)}
+.bb-g:hover{background:var(--teal-u);color:var(--teal-d);border-color:var(--border2)}
+.bb svg{width:12px;height:12px}
+
+/* EMPTY */
+.empty{text-align:center;padding:6rem 2rem;color:var(--muted)}
+.empty .eico{font-size:50px;margin-bottom:1rem;opacity:.3}
+.empty h3{font-size:18px;font-weight:500;color:var(--text);margin-bottom:6px}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;z-index:500;background:rgba(15,40,38,.65);
+  display:none;align-items:center;justify-content:center;padding:1.5rem;
+  backdrop-filter:blur(5px)}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:16px;width:100%;max-width:900px;
+  max-height:92vh;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.2);animation:mIn .2s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.mhd{padding:1rem 1.5rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;background:var(--teal-u)}
+.mhd-t{font-size:16px;font-weight:600;flex:1;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--teal-d)}
+.mbody{flex:1;overflow:hidden;min-height:0}
+.mbody iframe{width:100%;height:100%;border:none;min-height:500px}
+.mft{padding:1rem 1.5rem;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--teal-u)}
+.mft-m{font-size:13px;font-weight:500;color:var(--muted)}
+.br{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:0 16px;height:36px;
+  border-radius:8px;border:1px solid var(--border2);background:var(--white);
+  color:var(--text);font-size:13px;font-weight:500;font-family:'Outfit',sans-serif;
+  cursor:pointer;transition:all .12s;text-decoration:none}
+.btn:hover{background:var(--teal-u);border-color:var(--teal);color:var(--teal-d)}
+.btn-t{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn-t:hover{background:var(--teal-d);border-color:var(--teal-d);color:#fff}
+.btn svg{width:14px;height:14px}
+
+@media(max-width:700px){aside{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}header{padding:0 1rem}main{padding:1rem}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <img class="logo-mark" src="logo.png" alt="IsoArq" onerror="this.style.display='none'">
+    <div class="logo-text-wrap">
+      <div class="logo-name">IsoArq</div>
+      <div class="logo-tagline">De Un Estudiante Para Otro</div>
+    </div>
+  </div>
+  <div class="hdiv"></div>
+  <div class="sw">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="q" type="text" placeholder="Buscar en toda la base de datos...">
+  </div>
+  <div class="hstats">
+    <div class="hs"><b id="stT">0</b>archivos</div>
+    <div class="hs"><b id="stM">0</b>secciones</div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <!-- 1. BIBLIOTECA -->
+    <div class="ni-parent open" onclick="toggleMenu('sub-biblio', this)" id="parent-biblio">
+      <span class="em">📚</span><span class="lb">Biblioteca</span><span class="chev">▼</span>
+    </div>
+    <div class="sub-menu open" id="sub-biblio">
+      <!-- Materias se inyectan aquí -->
+    </div>
+
+    <!-- 2. PROMPTS -->
+    <div class="ni-parent" onclick="goSec('prompts_id', this, true)" id="parent-prompts">
+      <span class="em">🤖</span><span class="lb">Prompts</span>
+    </div>
+
+    <!-- 3. CARPETAS DINÁMICAS (Apps Gratis, Material Juridico, etc) -->
+    <div id="dynamic-parents"></div>
+  </aside>
+
+  <main>
+    <div id="content"></div>
+  </main>
+</div>
+
+<!-- MODAL PARA VER/DESCARGAR -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhd">
+      <div class="mhd-t" id="mTitle"></div>
+      <button class="btn" onclick="closeModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>Cerrar
+      </button>
+    </div>
+    <div class="mbody" id="mBody"></div>
+    <div class="mft">
+      <span class="mft-m" id="mMeta"></span>
+      <div class="br">
+        <a class="btn" id="mOpen" href="#" target="_blank">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Drive
+        </a>
+        <a class="btn btn-t" id="mDown" href="#" download>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Descargar
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────
+// BASE DE DATOS LOCAL (Los 54 archivos iniciales)
+// ─────────────────────────────────────────────────────────────────────
+const BIBLIOTECA = [
+  {id:'1fdnV1Y-TzNdiwzFampQwZUmFzE2LJ3iW',name:'Arquitectura',em:'🏛️',libros:[
+    {id:'1oMAUuhzTHUGmx28BcVtIKo3GvKU8_mq3',t:'El Color en los Espacios Educativos',mb:5.1},
+    {id:'1A_1acJ2zy4EvTAtdpPs9WHuyQ2DG4jjw',t:'La Vivienda Social en México',mb:23.1},
+    {id:'1uLlGqK4LyMiz8ph-cRQqgkKniRMhbnFu',t:'Madera Aplicación en la Arquitectura',mb:9.9},
+    {id:'1CTBY30SdDnawEoxZSv_kH3UijOV3emLE',t:'Proyecto Arquitectónico',mb:39.6},
+    {id:'1MEpRGrfYnRFH96TG9JCBYcbQF7m4MgdJ',t:'Manual de Calles MX',mb:4.9},
+    {id:'16yOgcZpTWp_5XaNI6wD-gB_n95tlCBqs',t:'Guía de Proyecto de Puertos Fluviales',mb:39.2},
+    {id:'1AjCgc8ze1QvH7FKP3KNcWAMDnW5-lLSB',t:'Manual Color',mb:1.7},
+    {id:'1fI2Hy73hAn1sajyIgE-bO4G35uqW-uei',t:'Guía de Diseño — Servicio de Oncología',mb:1.2},
+    {id:'1FOJ-KZnXAo41g_rHfebc6vQXl7-1kZIs',t:'Planificación y Diseño de Mercados',mb:0.9},
+    {id:'1lfXsHYo3C09A62IocQ-udB0PoB8PMNyL',t:'Guía de Diseño Arq. Establecimientos de Salud',mb:11.2},
+    {id:'1J_Woos04Qo-dYTfUbRpLzsX2iU25Iu4t',t:'Recomendaciones de Accesibilidad',mb:1.5},
+    {id:'1ga3QcY8X2UVpCD-JKOPaUN7vGp807POP',t:'Manual Práctico Diseño Universal',mb:7.1},
+    {id:'1b2_wtJgWRioUsoYF4FiGrqlMS3V9v4CT',t:'Habitar la Casa',mb:26.4},
+    {id:'1h9fzI2gxUsY5Fw1XLPh1iR7MguhN8Bfj',t:'Guía de Diseño para Adultos Mayores',mb:30.5},
+    {id:'1yLDcO2Hj2iQ2XEau0Si6T9VywHx2fikj',t:'La Arquitectura de la Biblioteca',mb:20.2},
+    {id:'1TBJTLzUy_Gj8gkNUmCa_4qVv8dLYFwa6',t:'La Vivienda Social en México (ed. 2)',mb:23.1},
+    {id:'16Y4syK3wfWKDJFuu13pMHf6xxGeCFubm',t:'Más Universidades',mb:28.6},
+    {id:'1g04AUqm-LOjwBsTwiln9QHsYjrB8LF6u',t:'Manual Accesibilidad Edilicia',mb:2.6},
+    {id:'1JpbyhRZMDTmBv1K4Y5-TQo5FwsapCZWZ',t:'Discapacidad y Diseño Accesible',mb:3.0},
+    {id:'1TA0al5Mon8SeeA1fmMGuFHp9-o73UloG',t:'Manual de Proyectos de Escuela',mb:33.2},
+    {id:'10gsKScyDH-FxfM9F6K5phzQjwZkthWou',t:'Arquitectura Hospitalaria',mb:12.5},
+    {id:'12V_VeWj1GNU_gyn1fzjHWrdCpIjT4w22',t:'Guía de Acabados Interiores para Hospitales',mb:13.0},
+    {id:'1yTecaIHUYwvNbK8GYPhu5fKnn6ipEpA-',t:'Biciestacionamiento en el Espacio Público',mb:5.1},
+    {id:'1Yg6Z5FOE-Bf9adJvVtFhof6Mqlzt0O7F',t:'Guía de Estacionamientos',mb:2.1},
+    {id:'12N2aOpwgtZvpC-0fUiGWjpIQ6uVPzgfv',t:'Manual Accesibilidad Universal',mb:11.0},
+    {id:'17G1-02dJFjTTpOk0wcx7Z_c1V-wcJMV9',t:'Catálogo de Estilos de Casas',mb:22.6},
+    {id:'1TfBwSodg1Gu-ABnkAqNH1wrPseU9EIBE',t:'Color, Textura y Arquitectura Contemporánea',mb:12.5},
+    {id:'1P0a-0j9ChA4bq-JnCj4QgrWh9gJmmGta',t:'Cómo Planificar la Luz',mb:4.9},
+    {id:'1rYJwdffumv5PgUnYZHV76Hf9u3sI4B5g',t:'Dimensiones',mb:12.2},
+    {id:'1Y5yI0pXoelz5EYLQTJ03dUcpsKyotUhQ',t:'Hospitales de Seguridad Social',mb:105.7},
+    {id:'1HEFzabdaClHZGhANJXn3YtdwYWKPB34a',t:'Geometría Aplicada a la Arquitectura',mb:8.6},
+    {id:'1Z919L3PiyX1Poz7WyJdG4cDIjP6nFxXz',t:'Manual Diseño Construcción Vivienda de Madera',mb:9.7},
+    {id:'1IazQA7qPLuUpAdnSJq7sxEacWl1u2HlO',t:'Guía de Accesibilidad Capba',mb:13.2},
+    {id:'1cgp4jSeB3MQVctwHCwypH9vWFx8pILYc',t:'Guía Planificación Baños Accesibles',mb:3.7},
+    {id:'136btBpIzqiuVPkA0XUw4gijg3Hu0vzio',t:'Guía para una Ciudad Accesible',mb:4.7},
+    {id:'1KkqXkvftvaQersOkWKAjHrEjbaGEZrGn',t:'Manual Diseño y Construcción de Piscinas',mb:19.3},
+    {id:'1VskXzZ3RaW3GYQBYQ0E1RUXnnUFSXbW1',t:'Manual de Identidad Visual de Escuelas',mb:26.3},
+    {id:'1faU6k61LXuX_F7j-5JybYFu6IvAoCz7v',t:'Manual Normas Técnicas Accesibilidad MX',mb:6.1},
+    {id:'1kH6_de4sv6TkWXycZbwvywR37VDPfXpI',t:'Mi Casa',mb:7.8},
+    {id:'1nC4NwAq-ktV2W6VzTedsyROR5Ks29Eg4',t:'Vivienda Sin Barreras',mb:13.8},
+    {id:'1oRRm89zxbRHrmTrcaul6ytqK43YkrJ_N',t:'Dibujar Perspectiva es Fácil',mb:8.8},
+    {id:'1flgK-u1l_t1AbypfNfWT-7W0cJl4456l',t:'Arcos y Bóvedas',mb:7.1},
+    {id:'1oD5i4k-82LtbTqQtJjd1FllYu_oeVnnw',t:'Guía para el Diseño de Núcleos Sanitarios',mb:9.4},
+    {id:'11kd_OqQ17EjVB-AMmpwGKTHDMXyaMnkl',t:'Arquitectura Moderna en Japón',mb:26.7},
+    {id:'1jhhuOjobN2bMkBEdYiDSCfwBGS2ISqY4',t:'20 Ideas de Diseño para Paneles Arquitectónicos',mb:25.2},
+    {id:'1XCe2HE4qCVJukffbKcMxYAtU97V1vEWV',t:'La Madera al Servicio del Arquitecto',mb:4.0},
+    {id:'1ujGQ-4bwbeOVrqk0U_7jKBHTK49EsJM7',t:'10 Planos de Casas de Madera',mb:2.5},
+    {id:'1oGU_pOD9v_hhVS1oLjTyFXTK4RBBengE',t:'Guía de Vivienda Rural Bioclimática — Clima Frío',mb:29.1},
+    {id:'1WWv1PWx4_3s2CrzvOlCyMPrp1VDyKqCL',t:'Diagramas de la Idea al Proyecto',mb:8.6},
+    {id:'1ubx9fFmyv_y7acHbZLgC34iAlA5aU5aV',t:'Centro de Adiestramiento Canino',mb:5.5},
+  ]},
+  {id:'1bo76uOmRJ4Vb2FrF1at68LMBr2wUWP__',name:'Ética y Deontología Profesional',em:'⚖️',libros:[
+    {id:'10H6GmkN30I5yNPQFyjzZjHB1zwJiU4Mk',t:'Apunte — Ética y Deontología Profesional',mb:0},
+    {id:'1ckVlJGstFmNZCwB0YoxVGbdomxOzASJV',t:'Casos Prácticos de la LEIAPA',mb:0},
+    {id:'1OqeHl573ClvRrUh_G_ntUG8BjjfD7Ajq',t:'Código de Ética Profesional',mb:0},
+  ]},
+  {id:'1lTyfZMoh8lX6CEQVJWzX19LQ68owf7Es',name:'Ingeniería Electrónica',em:'⚡',libros:[
+    {id:'1dvpTI_Shb0gGcW5OJCPdSeorIUnB4bgs',t:'Fundamentos de Robótica',mb:0},
+  ]},
+  // Otras materias vacías (se llenarán dinámicamente si hay en Drive)
+  {id:'1WpOkif-NSSZn-x74NfqZpOVWm2cE88xK',name:'Álgebra',em:'➗',libros:[]},
+  {id:'1G_98ZtOsui1aRyIZnKLRbG8kPYDIWtT_',name:'Resistencia de Materiales',em:'🔩',libros:[]},
+  {id:'1zOTTFkzRT2VPNE583P2FbO6DdeI7W5Ss',name:'Ingeniería Económica',em:'💰',libros:[]},
+  {id:'1K82dlG-x-WLkGMMQSZi5JlyT85NfQhGn',name:'Civil',em:'🏗️',libros:[]},
+  {id:'1oSWKktYom0UYYv3603OI37hbDXqXgKtk',name:'Ingeniería Química',em:'⚗️',libros:[]},
+  {id:'14rXxtc-88M5oP43lwjA16eLSxcYWwS-o',name:'Investigación de Operaciones',em:'📊',libros:[]},
+  {id:'1EnA8DnJfhnwiv3X1RY18AnMWtKrj8vW8',name:'Ingeniería en Sistemas',em:'💻',libros:[]},
+  {id:'14D2UTCEjY9uba0pau4bi6geNZY1Mu4-X',name:'Química',em:'🧪',libros:[]},
+  {id:'1kwPcFh7o2KYMyIgu1d3dHid2Whw7f83n',name:'Contabilidad',em:'📒',libros:[]},
+  {id:'1m3Gvj2235JTP8FhE7rQI6cKDKwcuBXtV',name:'Matemáticas',em:'📐',libros:[]},
+  {id:'12AI_0wI6cnBhD5ReTLXwpgsX_OEjSH2l',name:'Ingeniería Eléctrica',em:'🔌',libros:[]},
+  {id:'1k3tarHsTgSHkpZDlLgqhyTRzwXH8TXVp',name:'Estadística',em:'📈',libros:[]},
+  {id:'1QkV-v-hRm8nMqO9uwP2fWFmkcZCKPAs2',name:'Administración',em:'🗂️',libros:[]},
+  {id:'18xCyWpzynS3FR2jArFxZafEvYMpcr74v',name:'Procesos de Manufactura',em:'⚙️',libros:[]},
+  {id:'1SzKeYrtJcIgeCcXtthaKKRpumkxOJ5u9',name:'Metodología de la Investigación',em:'🔬',libros:[]},
+  {id:'1llV7KgG-QK8k7R5SDcqpIusnGhRrKN97',name:'Ing. en Mtto. Industrial',em:'🔧',libros:[]},
+  {id:'1MeGv5MMDqsw5Q2CqqQp0jVPT5xl1pEH6',name:'Ingeniería Industrial',em:'🏭',libros:[]},
+  {id:'1n_eIqfw085yGjLT9GpsceFrVkZ46Nmwu',name:'Termodinámica',em:'🌡️',libros:[]},
+  {id:'1hc6wL7HuZRELY4XA6RgMDWCSGDsM7GPA',name:'Química Analítica',em:'🧫',libros:[]},
+  {id:'1beKsZQoytvdnGQujSXwW8h3oYo4YtSmP',name:'Dinámica y Estática',em:'⚖️',libros:[]},
+  {id:'1gwh5VwVqaSIE94Xc3F2hiVt2f5h8FZtc',name:'Física',em:'🔭',libros:[]},
+  {id:'1T3Ho_A3q8304ZhKbhVCFbJXpDBWfWOfH',name:'Ciencias de los Materiales',em:'🪨',libros:[]},
+  {id:'1CyOP4U9NcPGrx4tOZC7ibhFPtYqr7I9s',name:'Geometría',em:'📐',libros:[]},
+  {id:'1YWOOw6fGsP-U26FDLcoZS2c0TFDd47gn',name:'Mecánica de los Fluidos',em:'💧',libros:[]},
+  {id:'1nwDnIFOF2VAMtuHLqCGm9BtDWSSKn1YA',name:'Ecología',em:'🌿',libros:[]},
+  {id:'1LotXcAQTJ5qO9VamzYs_UV61tf25WhPv',name:'Diseño y Evaluación de Proyectos',em:'📋',libros:[]},
+  {id:'1mFw1z-DQa26CnY14oV595KA-FFYJuSKE',name:'Análisis Numérico',em:'🔢',libros:[]},
+  {id:'12wBy2N2zUA_7gkkDuk6_s7XlGg9pe-4s',name:'Química Orgánica e Inorgánica',em:'🧬',libros:[]},
+  {id:'1B0zCZp-wulyT_BqzAlwGv9rISh7VlP_q',name:'Ing. en Petróleo',em:'🛢️',libros:[]},
+  {id:'1HZ408-PCULfJlYsSMjmvM1nk9UA0TY0x',name:'Derecho',em:'📜',libros:[]},
+  {id:'12i4bUaE1tetYskKwmSUPhXON2TNTv3Je',name:'Administración de Personal',em:'👥',libros:[]},
+  {id:'1gSPZ2q54syQDRoxIKk5pzRijGijG3Kp_',name:'Lenguaje y Comunicación',em:'📝',libros:[]},
+  {id:'1sLwaBEjOmTu_MDiWfR1HpmKaH3RQWmTe',name:'Educación Física y Deportes',em:'⚽',libros:[]},
+  {id:'1wnbJKoinixbZ0q-eOjTZ_IaSHwioJcL1',name:'Orientación',em:'🧭',libros:[]},
+  {id:'1XfLiVqrYqGPAROPYgkU95JcJWYEKZH_3',name:'Cultural',em:'🎨',libros:[]},
+  {id:'17QEuvn8oJn_6QyrXhZka2tz2WDxDbmjk',name:'Lab de Física',em:'🔬',libros:[]},
+  {id:'1_w-oto_c-TFqyBdGG6HqbZGsgBCQOzYE',name:'Metodología de Investigación',em:'📖',libros:[]},
+  {id:'1WRxCG2HO7pA8A1oViH52LueboMnwriq8',name:'Ingeniería Electrónica (Anexo)',em:'⚡',libros:[]}
+];
+
+const PROMPTS = {id:'prompts_id', name:'Prompts', em:'🤖', libros:[]};
+
+// Unificamos todo para buscar rápido
+const ALL_SECTIONS = [...BIBLIOTECA, PROMPTS];
+
+// Agrupador para carpetas raíz nuevas dinámicas (Material Jurídico, Apps Gratis, etc.)
+const DYNAMIC_PARENTS = {};
+
+// ─── HELPERS ─────────────────────────────────────────────────────────
+const th = id => `https://drive.google.com/thumbnail?id=${id}&sz=w400-h250`;
+const vw = id => `https://drive.google.com/file/d/${id}/view`;
+const pv = id => `https://drive.google.com/file/d/${id}/preview`;
+const dl = id => `https://drive.google.com/uc?export=download&id=${id}`;
+const fo = id => `https://drive.google.com/drive/folders/${id}`;
+const es = s  => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ─── STATE ───────────────────────────────────────────────────────────
+let curSec = '1fdnV1Y-TzNdiwzFampQwZUmFzE2LJ3iW'; // Empezamos en Arquitectura
+let searchQ = '';
+
+// ─── INIT ────────────────────────────────────────────────────────────
+async function init(){
+  renderSidebar();
+  renderContent();
+
+  // CONEXIÓN A GOOGLE APPS SCRIPT (Busca todo en tu Drive)
+  // CONEXIÓN A GOOGLE APPS SCRIPT VÍA JSONP (Anti-CORS)
+  window.manejarRespuestaAppsScript = function(data) {
+    if (data.success && data.folders) {
+      data.folders.forEach(driveFolder => {
+        // Encontrar la sección: por ID, o por el nombre de la carpeta (ignorando sus carpetas padre)
+        const nombreFinal = driveFolder.name.split(' / ').pop().toLowerCase().trim();
+        let seccion = ALL_SECTIONS.find(m => m.id === driveFolder.id || m.name.toLowerCase().trim() === nombreFinal);
+        
+        const librosDinamicos = driveFolder.libros.map(f => ({
+           id: f.id,
+           t: f.name.replace(/\.[^/.]+$/, ""),
+           mb: parseFloat(f.size) || 0
+        }));
+
+        if (seccion) {
+          librosDinamicos.forEach(ld => {
+            const idx = seccion.libros.findIndex(l => l.id === ld.id || l.t === ld.t);
+            if (idx >= 0) seccion.libros[idx] = ld;
+            else seccion.libros.push(ld);
+          });
+        } else {
+          // Nueva carpeta dinámica, la agrupamos por su carpeta madre (parentName)
+          const pName = driveFolder.parentName || 'Otros Recursos';
+          if (!DYNAMIC_PARENTS[pName]) DYNAMIC_PARENTS[pName] = [];
+          
+          const nuevaMateria = {
+            id: driveFolder.id,
+            name: driveFolder.name.split(' / ').pop(),
+            em: '📁',
+            libros: librosDinamicos
+          };
+          DYNAMIC_PARENTS[pName].push(nuevaMateria);
+          ALL_SECTIONS.push(nuevaMateria);
+        }
+      });
+      
+    } else if (data.success && data.files) {
+      alert("⚠️ ALERTA: La página está leyendo tu código VIEJO de Apps Script. Actualiza a la Nueva Versión.");
+    } else if (!data.success) {
+      alert("❌ Error desde Google Drive:\n\n" + data.error);
+    }
+    
+    renderSidebar();
+    renderContent();
+  };
+
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwzXlskMmO0889ejhi6PCz0bCBiiTrKx9agqzQ2JzGG6M1fAhzRCGMmrtmPYoZ3RurH/exec?callback=manejarRespuestaAppsScript&t=' + new Date().getTime();
+  const scriptTag = document.createElement('script');
+  scriptTag.src = SCRIPT_URL;
+  scriptTag.onerror = function() {
+    alert("❌ Error de red: No se pudo conectar con Google.");
+    renderSidebar();
+    renderContent();
+  };
+  document.body.appendChild(scriptTag);
+}
+
+// ─── INTERFAZ ────────────────────────────────────────────────────────
+function toggleMenu(menuId, el) {
+  const menu = document.getElementById(menuId);
+  menu.classList.toggle('open');
+  el.classList.toggle('open');
+}
+
+function renderSidebar() {
+  // Estadísticas globales
+  const tot = ALL_SECTIONS.reduce((a,m)=>a+m.libros.length,0);
+  const mats = ALL_SECTIONS.filter(m=>m.libros.length>0).length;
+  document.getElementById('stT').textContent = tot;
+  document.getElementById('stM').textContent = mats;
+
+  // Actualizar contadores sueltos (Prompts)
+  const promptsNb = PROMPTS.libros.length;
+  const parentPrompts = document.getElementById('parent-prompts');
+  parentPrompts.innerHTML = `<span class="em">🤖</span><span class="lb">Prompts</span>${promptsNb ? `<span class="nb">${promptsNb}</span>` : ''}`;
+
+  // Renderizar Menú Biblioteca
+  const sbBiblio = document.getElementById('sub-biblio');
+  sbBiblio.innerHTML = BIBLIOTECA.map(m=>`
+    <div class="ni ${curSec === m.id ? 'active' : ''}" onclick="goSec('${m.id}',this)">
+      <span class="em">${m.em}</span>
+      <span class="lb">${es(m.name)}</span>
+      ${m.libros.length ? `<span class="nb">${m.libros.length}</span>` : ''}
+    </div>`).join('');
+
+  // Renderizar Menús Dinámicos (Apps Gratis, Material Juridico, etc.)
+  const dynamicContainer = document.getElementById('dynamic-parents');
+  if (dynamicContainer) {
+    let dHtml = '';
+    for (const pName in DYNAMIC_PARENTS) {
+      // Crear IDs seguros sin espacios ni caracteres raros
+      const safeId = pName.replace(/[^a-zA-Z0-9]/g, '');
+      const pId = 'parent-dyn-' + safeId;
+      const sId = 'sub-dyn-' + safeId;
+      
+      dHtml += `
+      <div class="ni-parent" onclick="toggleMenu('${sId}', this)" id="${pId}">
+        <span class="em">📁</span><span class="lb">${es(pName)}</span><span class="chev">▼</span>
+      </div>
+      <div class="sub-menu" id="${sId}">
+        ${DYNAMIC_PARENTS[pName].map(m=>`
+          <div class="ni ${curSec === m.id ? 'active' : ''}" onclick="goSec('${m.id}',this)">
+            <span class="em">${m.em}</span>
+            <span class="lb">${es(m.name)}</span>
+            ${m.libros.length ? `<span class="nb">${m.libros.length}</span>` : ''}
+          </div>`).join('')}
+      </div>`;
+    }
+    dynamicContainer.innerHTML = dHtml;
+  }
+    
+  // Estilo activo para los parent directos (Prompts)
+  document.getElementById('parent-prompts').classList.toggle('active-parent', curSec === 'prompts_id');
+}
+
+function goSec(id, el, isParent = false) {
+  curSec = id;
+  // Limpiar activos
+  document.querySelectorAll('.ni, .ni-parent').forEach(n => n.classList.remove('active', 'active-parent'));
+  
+  if(isParent) {
+    el.classList.add('active-parent');
+  } else {
+    el.classList.add('active');
+  }
+  
+  renderContent();
+}
+
+function renderContent(){
+  const C = document.getElementById('content');
+  const q = searchQ.toLowerCase();
+
+  // MODO BÚSQUEDA GLOBAL
+  if(q) {
+    let html = '', found = 0;
+    for(const m of ALL_SECTIONS){
+      let libs = m.libros.filter(l=>l.t.toLowerCase().includes(q) || m.name.toLowerCase().includes(q));
+      if(!libs.length) continue;
+      found += libs.length;
+      html += `<div class="pt" style="font-size:16px;margin:20px 0 10px">${m.em} ${es(m.name)}</div>
+               <div class="grid">${libs.map((l,i)=>bCard(l,m.name,i)).join('')}</div>`;
+    }
+    if(!html) html='<div class="empty"><div class="eico">🔍</div><h3>Sin resultados</h3><p>Prueba con otra palabra clave</p></div>';
+    
+    C.innerHTML = `<div class="ph">
+      <div class="pt">Resultados: "${es(searchQ)}"</div>
+      <div class="ps">${found} archivos encontrados en toda la base de datos</div>
+    </div>${html}`;
+    return;
+  }
+
+  // MODO NORMAL (Materia específica)
+  const m = ALL_SECTIONS.find(x => x.id === curSec);
+  if(!m) { C.innerHTML=''; return; }
+  
+  C.innerHTML = `
+    <div class="ph">
+      <div class="pt">
+        <span style="font-size:30px;margin-right:8px">${m.em}</span> 
+        ${es(m.name)}
+      </div>
+      <div class="ps">${m.libros.length} archivo${m.libros.length!==1?'s':''} · 
+        <a href="${fo(m.id)}" target="_blank" style="color:var(--teal);font-weight:500;text-decoration:none">Abrir carpeta en Google Drive ↗</a>
+      </div>
+    </div>
+    ${m.libros.length
+      ? `<div class="grid">${m.libros.map((l,i)=>bCard(l,m.name,i)).join('')}</div>`
+      : `<div class="empty">
+          <div class="eico">📂</div>
+          <h3>Carpeta Vacía o Cargando...</h3>
+          <p style="margin-bottom:15px">Si ya hay archivos en tu Google Drive, por favor espera un momento o actualiza la página.</p>
+          <a href="${fo(m.id)}" target="_blank" class="btn btn-t">Ir a Google Drive</a>
+        </div>`
+    }`;
+    
+  document.querySelectorAll('.book').forEach((c,i)=>c.style.animationDelay=i*.02+'s');
+}
+
+function bCard(l, mat, i){
+  const sz = l.mb ? l.mb.toFixed(1)+' MB' : '';
+  return `<div class="book" onclick="openBook('${l.id}','${es(l.t)}','${es(mat)}','${sz}')">
+    <div class="cover">
+      <img src="${th(l.id)}" loading="lazy"
+        onerror="this.style.display='none';this.nextSibling.style.display='flex'" alt="">
+      <div class="ni-img" style="display:none">📄</div>
+      ${sz?`<span class="size-tag">${sz}</span>`:''}
+    </div>
+    <div class="bdy">
+      <div class="btitle">${es(l.t)}</div>
+    </div>
+    <div class="bfoot" onclick="event.stopPropagation()">
+      <a class="bb bb-t" href="${vw(l.id)}" target="_blank">Ver</a>
+      <a class="bb bb-g" href="${dl(l.id)}" download>↓ Descargar</a>
+    </div>
+  </div>`;
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────
+function openBook(id, title, mat, sz){
+  document.getElementById('mTitle').textContent = title;
+  document.getElementById('mMeta').textContent = mat + (sz ? ' · ' + sz : '');
+  document.getElementById('mOpen').href = vw(id);
+  document.getElementById('mDown').href = dl(id);
+  document.getElementById('mBody').innerHTML = `<iframe src="${pv(id)}" allow="autoplay"></iframe>`;
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(e){
+  if(e && e.target !== document.getElementById('overlay')) return;
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('mBody').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────────
+document.getElementById('q').addEventListener('input', e => { searchQ = e.target.value; renderContent(); });
+
+// ─── START ───────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
